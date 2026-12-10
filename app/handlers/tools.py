@@ -1,4 +1,5 @@
 import asyncio
+import html
 from io import BytesIO
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
@@ -26,7 +27,7 @@ async def search_apps(message:Message,state:FSMContext):
     if not query or len(query)>100:
         await message.answer(t(lang,"app_search_invalid")); return
     await state.clear()
-    await message.answer(t(lang,"app_search_results",query=query),reply_markup=app_search_results(lang,query),disable_web_page_preview=True)
+    await message.answer(t(lang,"app_search_results",query=html.escape(query)),reply_markup=app_search_results(lang,query),disable_web_page_preview=True)
 
 @router.message(UserFlow.waiting_for_app_query)
 async def app_search_non_text(message:Message):
@@ -114,3 +115,12 @@ async def convert_image(callback:CallbackQuery,state:FSMContext):
         await status.edit_text(t(lang,"image_invalid"),reply_markup=main_menu(lang))
     except Exception:
         await status.edit_text(t(lang,"error_generic"),reply_markup=main_menu(lang))
+
+
+@router.callback_query(F.data.startswith("format:"))
+async def stale_format_callback(callback: CallbackQuery):
+    # A format button may have been tapped twice while the first request cleared the FSM.
+    try:
+        await callback.answer(t(get_language(callback.from_user.id), "format_already_used"), show_alert=False)
+    except Exception:
+        pass
