@@ -98,5 +98,6 @@
   "admin_saved": "✅ تنظیم <code>{key}</code> روی <b>{value}</b> ذخیره شد.",
   "admin_texts_prompt": "✍️ برای تغییر هر متن ربات، پیام رو دقیقاً با این قالب بفرست:\n\n<code>fa:welcome | متن جدید</code>\nیا\n<code>en:welcome | New text</code>\n\nکلیدها در فایل‌های locales/fa.json و en.json قرار دارن. متن جدید از همین لحظه فعال می‌شه.",
   "admin_text_format": "قالب درست نیست. نمونه:\n<code>fa:welcome | متن جدید</code>",
-  "admin_text_saved": "✅ متن <code>{key}</code> ذخیره و فعال شد."
+  "admin_text_saved": "✅ متن <code>{key}</code> ذخیره و فعال شد.",
+  "admin_image_size": "📦 حداکثر حجم تصویر (MB)"
 }
