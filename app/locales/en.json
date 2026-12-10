@@ -98,5 +98,6 @@
   "admin_saved": "✅ <code>{key}</code> has been saved as <b>{value}</b>.",
   "admin_texts_prompt": "✍️ To edit any bot message, send it in this format:\n\n<code>en:welcome | New text</code>\nor\n<code>fa:welcome | متن جدید</code>\n\nKeys are listed in locales/fa.json and en.json. The new text takes effect immediately.",
   "admin_text_format": "Invalid format. Example:\n<code>en:welcome | New text</code>",
-  "admin_text_saved": "✅ Text <code>{key}</code> saved and activated."
+  "admin_text_saved": "✅ Text <code>{key}</code> saved and activated.",
+  "admin_image_size": "📦 Maximum image size (MB)"
 }
