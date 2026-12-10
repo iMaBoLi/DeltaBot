@@ -37,7 +37,7 @@
   "icon_progress_1": "🧩 Preparing your icon canvas...",
   "icon_progress_2": "🎯 Cropping to a square and resizing...",
   "icon_progress_3": "✨ Preserving details; almost ready...",
-  "icon_done": "🎉 <b>Your app icon is ready!</b>\\nYour image was converted to a 512×512 square PNG. Transparency is preserved when available.",
+  "icon_done": "🎉 <b>Your app icon is ready!</b>\nBoth ICO and 512×512 PNG files have been generated and sent.",
   "category_images": "🖼 Image tools",
   "category_tools": "🧰 Utilities",
   "category_apps": "📲 Apps",
