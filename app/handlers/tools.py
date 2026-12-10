@@ -17,18 +17,18 @@ def generated_name(user_id,ext): return f"{user_id}_{secrets.token_hex(6)}.{ext}
 async def animate_status(message,language,keys):
     for key in keys:
         await message.edit_text(t(language,key)); await asyncio.sleep(.2)
-async def enforce(message,action,lang):
-    allowed,wait=await check_limit(message.from_user.id,action)
+async def enforce(user_id,reply_message,action,lang):
+    allowed,wait=await check_limit(user_id,action)
     if not allowed:
         text=t(lang,"limit_daily") if wait==-1 else t(lang,"limit_cooldown",seconds=wait)
-        await message.answer(text)
+        await reply_message.answer(text)
     return allowed
 
 @router.message(UserFlow.waiting_for_app_query,F.text)
 async def search_apps(message:Message,state:FSMContext):
     lang=get_language(message.from_user.id); query=message.text.strip()
     if not query or len(query)>100: await message.answer(t(lang,"app_search_invalid")); return
-    if not await enforce(message,"app_search",lang): return
+    if not await enforce(message.from_user.id,message,"app_search",lang): return
     await state.clear()
     await message.answer(t(lang,"app_search_results",query=html.escape(query)),reply_markup=app_search_results(lang,query),disable_web_page_preview=True)
 @router.message(UserFlow.waiting_for_app_query)
@@ -38,7 +38,7 @@ async def app_search_non_text(message:Message): await message.answer(t(get_langu
 async def create_qr(message:Message,state:FSMContext):
     lang=get_language(message.from_user.id); value=message.text.strip()
     if not value or len(value)>2000: await message.answer(t(lang,"qr_invalid")); return
-    if not await enforce(message,"qr",lang): return
+    if not await enforce(message.from_user.id,message,"qr",lang): return
     status=await message.answer(t(lang,"working"))
     try:
         await animate_status(status,lang,("qr_progress_1","qr_progress_2","qr_progress_3"))
@@ -69,7 +69,7 @@ async def convert_image(callback:CallbackQuery,state:FSMContext):
     await consume_callback(callback)
     lang=get_language(callback.from_user.id); target=callback.data.split(":",1)[1]
     if target not in ALLOWED_FORMATS and target!="icon": return
-    if not await enforce(callback.message,"image",lang): return
+    if not await enforce(callback.from_user.id,callback.message,"image",lang): return
     data=await state.get_data(); fid=data.get("file_id"); await state.clear()
     if not fid:
         await callback.message.edit_text(t(lang,"image_missing"),reply_markup=main_menu(lang)); return
