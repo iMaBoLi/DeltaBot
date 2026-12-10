@@ -16,6 +16,10 @@ from app.weather import get_weather,WMO
 router=Router()
 ALLOWED_FORMATS={"png":"PNG","jpg":"JPEG","webp":"WEBP","bmp":"BMP","gif":"GIF","tiff":"TIFF"}
 def generated_name(user_id,ext): return f"{user_id}_{secrets.token_hex(6)}.{ext}"
+def weather_description(code,lang):
+    en=WMO.get(code,'Unknown')
+    fa={0:'آسمان صاف',1:'عمدتاً صاف',2:'نیمه‌ابری',3:'ابری',45:'مه',48:'مه یخ‌زن',51:'نم‌نم باران',53:'باران ریز متوسط',55:'باران ریز شدید',56:'باران یخ‌زن',57:'باران یخ‌زن شدید',61:'باران خفیف',63:'باران متوسط',65:'باران شدید',66:'باران یخ‌زن',67:'باران یخ‌زن شدید',71:'برف خفیف',73:'برف متوسط',75:'برف شدید',77:'دانه‌های برف',80:'رگبار خفیف',81:'رگبار متوسط',82:'رگبار شدید',85:'رگبار برف',86:'رگبار برف شدید',95:'رعدوبرق',96:'رعدوبرق و تگرگ',99:'رعدوبرق و تگرگ شدید'}
+    return fa.get(code,en) if lang=='fa' else en
 async def animate_status(message,language,keys):
     for key in keys:
         await message.edit_text(t(language,key)); await asyncio.sleep(.15)
@@ -141,13 +145,13 @@ async def weather_city(message:Message,state:FSMContext):
             await state.clear(); await status.edit_text(t(lang,"weather_not_found"),reply_markup=main_menu(lang)); return
         place=result["place"]; data=result["data"]; cur=data["current"]; daily=data["daily"]
         area=", ".join(x for x in [place.get("admin1"),place.get("country")] if x)
-        description=WMO.get(cur["weather_code"],"Unknown")
+        description=weather_description(cur["weather_code"],lang)
         lines=[t(lang,"weather_title",city=html.escape(place["name"]),area=html.escape(area),description=description)]
         lines.append(t(lang,"weather_current",temp=cur["temperature_2m"],feels=cur["apparent_temperature"],humidity=cur["relative_humidity_2m"],cloud=cur["cloud_cover"],pressure=cur["pressure_msl"],wind=cur["wind_speed_10m"],direction=cur["wind_direction_10m"],gust=cur["wind_gusts_10m"],rain=cur["precipitation"]))
         lines.append(t(lang,"weather_sun",sunrise=daily["sunrise"][0].split("T")[-1],sunset=daily["sunset"][0].split("T")[-1],uv=daily["uv_index_max"][0]))
         lines.append(t(lang,"weather_forecast"))
         for i,date in enumerate(daily["time"]):
-            lines.append(t(lang,"weather_day",date=date,desc=WMO.get(daily["weather_code"][i],"Unknown"),high=daily["temperature_2m_max"][i],low=daily["temperature_2m_min"][i],rain=daily["precipitation_probability_max"][i]))
+            lines.append(t(lang,"weather_day",date=date,desc=weather_description(daily["weather_code"][i],lang),high=daily["temperature_2m_max"][i],low=daily["temperature_2m_min"][i],rain=daily["precipitation_probability_max"][i]))
         await state.clear(); await status.edit_text("\n\n".join(lines),reply_markup=main_menu(lang))
     except Exception:
         await state.clear(); await status.edit_text(t(lang,"weather_error"),reply_markup=main_menu(lang))
