@@ -147,12 +147,12 @@ async def weather_city(message:Message,state:FSMContext):
         place=result["place"]; data=result["data"]; cur=data["current"]; daily=data["daily"]
         area=", ".join(x for x in [place.get("admin1"),place.get("country")] if x)
         description=weather_description(cur["weather_code"],lang)
-        lines=[t(lang,"weather_title",city=html.escape(place["name"]),area=html.escape(area),description=description)]
+        lines=[t(lang,"weather_title",city=html.escape(place["name"]),area=html.escape(area),description=description,localtime=cur["time"],timezone=data.get("timezone",""))]
         lines.append(t(lang,"weather_current",temp=cur["temperature_2m"],feels=cur["apparent_temperature"],humidity=cur["relative_humidity_2m"],cloud=cur["cloud_cover"],pressure=cur["pressure_msl"],wind=cur["wind_speed_10m"],direction=cur["wind_direction_10m"],gust=cur["wind_gusts_10m"],rain=cur["precipitation"]))
         lines.append(t(lang,"weather_sun",sunrise=daily["sunrise"][0].split("T")[-1],sunset=daily["sunset"][0].split("T")[-1],uv=daily["uv_index_max"][0]))
         lines.append(t(lang,"weather_forecast"))
         for i,date in enumerate(daily["time"]):
-            lines.append(t(lang,"weather_day",date=date,desc=weather_description(daily["weather_code"][i],lang),high=daily["temperature_2m_max"][i],low=daily["temperature_2m_min"][i],rain=daily["precipitation_probability_max"][i]))
+            lines.append(t(lang,"weather_day",date=date,desc=weather_description(daily["weather_code"][i],lang),high=daily["temperature_2m_max"][i],low=daily["temperature_2m_min"][i],rain=daily["precipitation_probability_max"][i],rainfall=daily["precipitation_sum"][i],windmax=daily["wind_speed_10m_max"][i]))
         await state.clear(); await status.edit_text("\n\n".join(lines),reply_markup=main_menu(lang))
     except Exception:
         await state.clear(); await status.edit_text(t(lang,"weather_error"),reply_markup=main_menu(lang))
