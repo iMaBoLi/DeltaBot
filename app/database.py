@@ -4,6 +4,7 @@ from sqlalchemy import BigInteger, DateTime, Integer, String, Text, select, func
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from aiogram import BaseMiddleware
+from aiogram.types import Update
 from app.config import settings
 
 engine=create_async_engine(settings.sqlalchemy_url,pool_pre_ping=True)
@@ -53,7 +54,7 @@ async def log_update(update):
 
 class ActivityMiddleware(BaseMiddleware):
     async def __call__(self,handler,event,data):
-        update=data.get("event_update")
+        update=event if isinstance(event,Update) else data.get("event_update")
         if update:
             try: await log_update(update)
             except Exception: pass
