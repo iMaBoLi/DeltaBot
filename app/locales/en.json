@@ -32,5 +32,10 @@
   "convert_progress_3": "⚡ Applying final touches...",
   "convert_done": "🎉 <b>Conversion completed successfully!</b>\nOutput format: <code>{format}</code>\nYour file is ready to download.",
   "error_generic": "💥 Something unexpected happened. Please try again.",
-  "working": "⏳ Processing..."
+  "working": "⏳ Processing...",
+  "button_icon": "📱 App icon 512×512",
+  "icon_progress_1": "🧩 Preparing your icon canvas...",
+  "icon_progress_2": "🎯 Cropping to a square and resizing...",
+  "icon_progress_3": "✨ Preserving details; almost ready...",
+  "icon_done": "🎉 <b>Your app icon is ready!</b>\\nYour image was converted to a 512×512 square PNG. Transparency is preserved when available."
 }
