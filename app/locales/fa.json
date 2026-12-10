@@ -56,5 +56,6 @@
   "search_apkpure": "📥 جست‌وجو در APKPure",
   "search_uptodown": "⬇️ جست‌وجو در Uptodown",
   "search_fdroid": "🟢 جست‌وجو در F-Droid",
-  "search_aptoide": "🛍 جست‌وجو در Aptoide"
+  "search_aptoide": "🛍 جست‌وجو در Aptoide",
+  "format_already_used": "این گزینه قبلاً انتخاب شده؛ از منوی اصلی دوباره شروع کن."
 }
