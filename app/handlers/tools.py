@@ -1,42 +1,59 @@
-import asyncio, html, secrets
+import asyncio,html,secrets
 from io import BytesIO
-from aiogram import Router, F
+from aiogram import Router,F
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message, CallbackQuery, BufferedInputFile
-from PIL import Image, ImageOps, UnidentifiedImageError
+from aiogram.types import Message,CallbackQuery,BufferedInputFile
+from PIL import Image,ImageOps,UnidentifiedImageError
 import qrcode
+from google_play_scraper import search as play_search
 from app.config import settings
 from app.database import check_limit
 from app.i18n import t
-from app.keyboards import format_menu,main_menu,app_search_results
+from app.keyboards import format_menu,main_menu,app_results_menu
 from app.states import UserFlow
 from app.handlers.start import get_language,consume_callback
+from app.weather import get_weather,WMO
 router=Router()
 ALLOWED_FORMATS={"png":"PNG","jpg":"JPEG","webp":"WEBP","bmp":"BMP","gif":"GIF","tiff":"TIFF"}
 def generated_name(user_id,ext): return f"{user_id}_{secrets.token_hex(6)}.{ext}"
 async def animate_status(message,language,keys):
     for key in keys:
-        await message.edit_text(t(language,key)); await asyncio.sleep(.2)
+        await message.edit_text(t(language,key)); await asyncio.sleep(.15)
 async def enforce(user_id,reply_message,action,lang):
     allowed,wait=await check_limit(user_id,action)
     if not allowed:
-        text=t(lang,"limit_daily") if wait==-1 else t(lang,"limit_cooldown",seconds=wait)
-        await reply_message.answer(text)
+        await reply_message.answer(t(lang,"limit_daily") if wait==-1 else t(lang,"limit_cooldown",seconds=wait))
     return allowed
 
 @router.message(UserFlow.waiting_for_app_query,F.text)
 async def search_apps(message:Message,state:FSMContext):
-    lang=get_language(message.from_user.id); query=message.text.strip()
+    lang=await get_language(message.from_user.id); query=message.text.strip()
     if not query or len(query)>100: await message.answer(t(lang,"app_search_invalid")); return
     if not await enforce(message.from_user.id,message,"app_search",lang): return
-    await state.clear()
-    await message.answer(t(lang,"app_search_results",query=html.escape(query)),reply_markup=app_search_results(lang,query),disable_web_page_preview=True)
+    status=await message.answer(t(lang,"app_search_working"))
+    try:
+        results=await asyncio.to_thread(play_search,query,lang,10,0)
+        apps=[]
+        for item in results[:8]:
+            app_id=item.get("appId")
+            if not app_id: continue
+            apps.append({"title":item.get("title") or "App","url":f"https://play.google.com/store/apps/details?id={app_id}","developer":item.get("developer",""),"score":item.get("score"),"installs":item.get("installs","")})
+        await state.clear()
+        if not apps:
+            await status.edit_text(t(lang,"app_search_empty"),reply_markup=main_menu(lang)); return
+        lines=[t(lang,"app_search_header",query=html.escape(query))]
+        for i,app in enumerate(apps,1):
+            rating=f"{app['score']:.1f}/5" if isinstance(app["score"],(int,float)) else t(lang,"app_rating_unknown")
+            lines.append(f"{i}. <b>{html.escape(app['title'])}</b>\n   {html.escape(app['developer'])} · ⭐ {rating} · {html.escape(str(app['installs']))}")
+        await status.edit_text("\n\n".join(lines),reply_markup=app_results_menu(lang,apps),disable_web_page_preview=True)
+    except Exception:
+        await state.clear(); await status.edit_text(t(lang,"app_search_error"),reply_markup=main_menu(lang))
 @router.message(UserFlow.waiting_for_app_query)
-async def app_search_non_text(message:Message): await message.answer(t(get_language(message.from_user.id),"app_search_text_only"))
+async def app_search_non_text(message:Message): await message.answer(t(await get_language(message.from_user.id),"app_search_text_only"))
 
 @router.message(UserFlow.waiting_for_qr_text,F.text)
 async def create_qr(message:Message,state:FSMContext):
-    lang=get_language(message.from_user.id); value=message.text.strip()
+    lang=await get_language(message.from_user.id); value=message.text.strip()
     if not value or len(value)>2000: await message.answer(t(lang,"qr_invalid")); return
     if not await enforce(message.from_user.id,message,"qr",lang): return
     status=await message.answer(t(lang,"working"))
@@ -48,26 +65,25 @@ async def create_qr(message:Message,state:FSMContext):
     except Exception:
         await state.clear(); await status.edit_text(t(lang,"error_generic"),reply_markup=main_menu(lang))
 @router.message(UserFlow.waiting_for_qr_text)
-async def qr_non_text(message:Message): await message.answer(t(get_language(message.from_user.id),"qr_text_only"))
+async def qr_non_text(message:Message): await message.answer(t(await get_language(message.from_user.id),"qr_text_only"))
 
 async def ask_format(message,state,file_id):
-    lang=get_language(message.from_user.id); await state.update_data(file_id=file_id); await state.set_state(UserFlow.waiting_for_format)
-    await message.answer(t(lang,"format_prompt"),reply_markup=format_menu(lang))
+    lang=await get_language(message.from_user.id); await state.update_data(file_id=file_id); await state.set_state(UserFlow.waiting_for_format)
+    await message.answer(t(lang,"format_prompt"),reply_markup=format_menu(lang,include_icon=True))
 @router.message(UserFlow.waiting_for_image,F.photo)
 async def receive_photo(message:Message,state:FSMContext): await ask_format(message,state,message.photo[-1].file_id)
 @router.message(UserFlow.waiting_for_image,F.document)
 async def receive_document(message:Message,state:FSMContext):
     doc=message.document
     if not doc.mime_type or not doc.mime_type.startswith("image/"):
-        await message.answer(t(get_language(message.from_user.id),"image_only")); return
+        await message.answer(t(await get_language(message.from_user.id),"image_only")); return
     await ask_format(message,state,doc.file_id)
 @router.message(UserFlow.waiting_for_image)
-async def image_only(message:Message): await message.answer(t(get_language(message.from_user.id),"image_only"))
+async def image_only(message:Message): await message.answer(t(await get_language(message.from_user.id),"image_only"))
 
 @router.callback_query(UserFlow.waiting_for_format,F.data.startswith("format:"))
 async def convert_image(callback:CallbackQuery,state:FSMContext):
-    await consume_callback(callback)
-    lang=get_language(callback.from_user.id); target=callback.data.split(":",1)[1]
+    await consume_callback(callback); lang=await get_language(callback.from_user.id); target=callback.data.split(":",1)[1]
     if target not in ALLOWED_FORMATS and target!="icon": return
     if not await enforce(callback.from_user.id,callback.message,"image",lang): return
     data=await state.get_data(); fid=data.get("file_id"); await state.clear()
@@ -110,5 +126,30 @@ async def convert_image(callback:CallbackQuery,state:FSMContext):
 
 @router.callback_query(F.data.startswith("format:"))
 async def stale_format_callback(callback:CallbackQuery):
-    try: await callback.answer(t(get_language(callback.from_user.id),"format_already_used"),show_alert=False)
+    try: await callback.answer(t(await get_language(callback.from_user.id),"format_already_used"),show_alert=False)
     except Exception: pass
+
+@router.message(UserFlow.waiting_for_weather_city,F.text)
+async def weather_city(message:Message,state:FSMContext):
+    lang=await get_language(message.from_user.id); city=message.text.strip()
+    if not city or len(city)>100: await message.answer(t(lang,"weather_invalid_city")); return
+    if not await enforce(message.from_user.id,message,"weather",lang): return
+    status=await message.answer(t(lang,"weather_loading"))
+    try:
+        result=await get_weather(city,lang)
+        if not result:
+            await state.clear(); await status.edit_text(t(lang,"weather_not_found"),reply_markup=main_menu(lang)); return
+        place=result["place"]; data=result["data"]; cur=data["current"]; daily=data["daily"]
+        area=", ".join(x for x in [place.get("admin1"),place.get("country")] if x)
+        description=WMO.get(cur["weather_code"],"Unknown")
+        lines=[t(lang,"weather_title",city=html.escape(place["name"]),area=html.escape(area),description=description)]
+        lines.append(t(lang,"weather_current",temp=cur["temperature_2m"],feels=cur["apparent_temperature"],humidity=cur["relative_humidity_2m"],cloud=cur["cloud_cover"],pressure=cur["pressure_msl"],wind=cur["wind_speed_10m"],direction=cur["wind_direction_10m"],gust=cur["wind_gusts_10m"],rain=cur["precipitation"]))
+        lines.append(t(lang,"weather_sun",sunrise=daily["sunrise"][0].split("T")[-1],sunset=daily["sunset"][0].split("T")[-1],uv=daily["uv_index_max"][0]))
+        lines.append(t(lang,"weather_forecast"))
+        for i,date in enumerate(daily["time"]):
+            lines.append(t(lang,"weather_day",date=date,desc=WMO.get(daily["weather_code"][i],"Unknown"),high=daily["temperature_2m_max"][i],low=daily["temperature_2m_min"][i],rain=daily["precipitation_probability_max"][i]))
+        await state.clear(); await status.edit_text("\n\n".join(lines),reply_markup=main_menu(lang))
+    except Exception:
+        await state.clear(); await status.edit_text(t(lang,"weather_error"),reply_markup=main_menu(lang))
+@router.message(UserFlow.waiting_for_weather_city)
+async def weather_non_text(message:Message): await message.answer(t(await get_language(message.from_user.id),"weather_text_only"))
