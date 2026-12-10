@@ -23,7 +23,6 @@ async def start_handler(message:Message,state:FSMContext):
 def is_menu_text(value):
     if not value: return False
     keys=["category_images","category_tools","category_apps","category_settings","button_back","button_language","language_fa","language_en","button_qr","button_convert","button_icon","button_app_search"]
-    keys += [f"button_{fmt}" for fmt in ("png","jpg","webp","bmp","gif","tiff")]
     return any(value.strip()==t(lang,key) for lang in ("fa","en") for key in keys)
 
 @router.message(F.text.func(is_menu_text))
