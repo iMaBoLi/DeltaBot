@@ -3,7 +3,7 @@ from io import BytesIO
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, BufferedInputFile
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 import qrcode
 from app.config import settings
 from app.i18n import t
@@ -69,7 +69,7 @@ async def image_only(message: Message):
 async def convert_image(callback: CallbackQuery, state: FSMContext):
     language = get_language(callback.from_user.id)
     target = callback.data.split(":", 1)[1]
-    if target not in ALLOWED_FORMATS:
+    if target not in ALLOWED_FORMATS and target != "icon":
         await callback.answer(t(language, "error_generic"), show_alert=True)
         return
     data = await state.get_data()
@@ -93,7 +93,12 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
         with Image.open(source) as original:
             image = original.copy()
             output = BytesIO()
-            if target == "jpg":
+            if target == "icon":
+                has_alpha = "A" in image.getbands() or image.mode in ("P", "LA")
+                image = image.convert("RGBA" if has_alpha else "RGB")
+                image = ImageOps.fit(image, (512, 512), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+                image.save(output, format="PNG", optimize=True)
+            elif target == "jpg":
                 if image.mode in ("RGBA", "LA", "P"):
                     image = image.convert("RGBA")
                     background = Image.new("RGB", image.size, "white")
@@ -106,7 +111,7 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
             elif target == "gif":
                 image = image.convert("P", palette=Image.Palette.ADAPTIVE)
             image.save(output, format=ALLOWED_FORMATS[target])
-        await callback.message.answer_document(BufferedInputFile(output.getvalue(), filename=f"converted.{target}"), caption=t(language, "convert_done", format=target.upper()))
+        await callback.message.answer_document(BufferedInputFile(output.getvalue(), filename="deltabot-icon-512.png" if target == "icon" else f"converted.{target}"), caption=t(language, "convert_done", format="PNG • 512×512 App Icon" if target == "icon" else target.upper()))
         await state.clear()
         await status.edit_text(t(language, "welcome"), reply_markup=main_menu(language))
     except (UnidentifiedImageError, OSError, ValueError):
