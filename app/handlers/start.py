@@ -20,7 +20,13 @@ async def start_handler(message:Message,state:FSMContext):
     await state.clear()
     lang=get_language(message.from_user.id)
     await message.answer(t(lang,"welcome"),reply_markup=main_menu(lang))
-@router.message(F.text)
+def is_menu_text(value):
+    if not value: return False
+    keys=["category_images","category_tools","category_apps","category_settings","button_back","button_language","language_fa","language_en","button_qr","button_convert","button_icon","button_app_search"]
+    keys += [f"button_{fmt}" for fmt in ("png","jpg","webp","bmp","gif","tiff")]
+    return any(value.strip()==t(lang,key) for lang in ("fa","en") for key in keys)
+
+@router.message(F.text.func(is_menu_text))
 async def bottom_menu_handler(message:Message,state:FSMContext):
     uid=message.from_user.id; lang=get_language(uid); value=message.text.strip()
     categories={"images":"category_images","tools":"category_tools","apps":"category_apps","settings":"category_settings"}
