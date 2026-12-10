@@ -3,6 +3,7 @@ from aiogram.filters import CommandStart, Command
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery
 
+from app.config import settings
 from app.i18n import t
 from app.keyboards import main_menu, language_menu
 from app.states import UserFlow
@@ -12,7 +13,8 @@ user_languages: dict[int, str] = {}
 
 
 def get_language(user_id: int) -> str:
-    return user_languages.get(user_id, "fa")
+    default = settings.default_language if settings.default_language in {"fa", "en"} else "fa"
+    return user_languages.get(user_id, default)
 
 
 @router.message(CommandStart())
@@ -33,6 +35,9 @@ async def language_handler(callback: CallbackQuery):
 @router.callback_query(F.data.startswith("lang:"))
 async def set_language_handler(callback: CallbackQuery):
     language = callback.data.split(":", 1)[1]
+    if language not in {"fa", "en"}:
+        await callback.answer()
+        return
     user_languages[callback.from_user.id] = language
     await callback.message.edit_text(t(language, "language_saved"), reply_markup=main_menu(language))
     await callback.answer()
