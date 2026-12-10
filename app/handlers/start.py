@@ -78,7 +78,7 @@ async def app_search_start_handler(callback:CallbackQuery,state:FSMContext):
 async def admin_actions(callback:CallbackQuery):
     await consume_callback(callback)
     if callback.from_user.id not in settings.admins:
-        await callback.answer(t(get_language(callback.from_user.id),"admin_denied"),show_alert=True); return
+        return
     lang=get_language(callback.from_user.id); action=callback.data.split(":",1)[1]
     if action=="stats":
         users,events,today=await get_stats()
