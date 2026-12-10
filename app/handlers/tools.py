@@ -2,7 +2,7 @@ from io import BytesIO
 
 from aiogram import Router, F
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message, CallbackQuery
+from aiogram.types import Message, CallbackQuery, BufferedInputFile
 from PIL import Image, UnidentifiedImageError
 import qrcode
 
@@ -27,12 +27,8 @@ async def create_qr(message: Message, state: FSMContext):
     image = qrcode.make(value)
     output = BytesIO()
     image.save(output, format="PNG")
-    output.seek(0)
-    await message.answer_document(
-        document=("deltabot-qr.png", output),
-        caption=t(language, "qr_done"),
-        reply_markup=None,
-    )
+    document = BufferedInputFile(output.getvalue(), filename="deltabot-qr.png")
+    await message.answer_document(document=document, caption=t(language, "qr_done"))
     await state.clear()
     await message.answer(t(language, "welcome"), reply_markup=main_menu(language))
 
@@ -42,13 +38,16 @@ async def qr_non_text(message: Message):
     await message.answer(t(get_language(message.from_user.id), "qr_text_only"))
 
 
+async def ask_format(message: Message, state: FSMContext, file_id: str):
+    language = get_language(message.from_user.id)
+    await state.update_data(file_id=file_id)
+    await state.set_state(UserFlow.waiting_for_format)
+    await message.answer(t(language, "format_prompt"), reply_markup=format_menu(language))
+
+
 @router.message(UserFlow.waiting_for_image, F.photo)
 async def receive_photo(message: Message, state: FSMContext):
-    photo = message.photo[-1]
-    await state.update_data(file_id=photo.file_id)
-    await state.set_state(UserFlow.waiting_for_format)
-    language = get_language(message.from_user.id)
-    await message.answer(t(language, "format_prompt"), reply_markup=format_menu(language))
+    await ask_format(message, state, message.photo[-1].file_id)
 
 
 @router.message(UserFlow.waiting_for_image, F.document)
@@ -57,10 +56,7 @@ async def receive_document(message: Message, state: FSMContext):
     if not document.mime_type or not document.mime_type.startswith("image/"):
         await message.answer(t(get_language(message.from_user.id), "image_only"))
         return
-    await state.update_data(file_id=document.file_id)
-    await state.set_state(UserFlow.waiting_for_format)
-    language = get_language(message.from_user.id)
-    await message.answer(t(language, "format_prompt"), reply_markup=format_menu(language))
+    await ask_format(message, state, document.file_id)
 
 
 @router.message(UserFlow.waiting_for_image)
@@ -93,6 +89,7 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
             await callback.answer()
             return
         source.seek(0)
+
         with Image.open(source) as original:
             image = original.copy()
             output = BytesIO()
@@ -109,10 +106,10 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
             elif target == "gif":
                 image = image.convert("P", palette=Image.Palette.ADAPTIVE)
             image.save(output, format=ALLOWED_FORMATS[target])
-            output.seek(0)
-        filename = f"converted.{target}"
+
+        document = BufferedInputFile(output.getvalue(), filename=f"converted.{target}")
         await callback.message.answer_document(
-            document=(filename, output),
+            document=document,
             caption=t(language, "convert_done", format=target.upper()),
         )
         await state.clear()
