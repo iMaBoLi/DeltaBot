@@ -5,3 +5,5 @@ qrcode[pil]==8.2
 SQLAlchemy==2.0.44
 asyncpg==0.30.0
 aiosqlite==0.21.0
+httpx==0.28.1
+google-play-scraper==1.2.7
