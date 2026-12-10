@@ -92,7 +92,7 @@ async def admin_actions(callback:CallbackQuery,state:FSMContext):
         await callback.message.edit_text(t(lang,"admin_title"),reply_markup=admin_menu(lang))
     elif action.startswith("set:"):
         key=action.split(":",1)[1]
-        allowed={"command_cooldown_seconds","qr_daily_limit","image_daily_limit","app_search_daily_limit","weather_daily_limit"}
+        allowed={"command_cooldown_seconds","qr_daily_limit","image_daily_limit","app_search_daily_limit","weather_daily_limit","max_image_size_mb"}
         if key not in allowed: return
         await state.set_state(UserFlow.waiting_for_admin_value); await state.update_data(setting_key=key)
         current=await get_setting(key,getattr(settings,key))
