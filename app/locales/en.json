@@ -1,0 +1,17 @@
+{
+  "welcome": "Hello! Welcome to <b>DeltaBot</b> ✨\nChoose a tool using the buttons below.",
+  "choose_language": "Choose your preferred language:",
+  "language_saved": "Bot language changed successfully. 🌐",
+  "qr_prompt": "Send the text or URL you want to turn into a QR code. (Up to 2,000 characters)",
+  "qr_invalid": "The text is invalid or too long. Please try again.",
+  "qr_text_only": "Please send text or a URL.",
+  "qr_done": "Your QR code is ready. 🔳",
+  "image_prompt": "Send an image as a Photo or File and I'll convert its format. 🖼",
+  "format_prompt": "Choose the output format:",
+  "image_only": "Please send a valid image file.",
+  "image_missing": "Image not found. Please start the image converter again.",
+  "image_too_large": "The image exceeds the allowed file size.",
+  "image_invalid": "The uploaded file is not a valid or supported image.",
+  "convert_done": "Image successfully converted to {format}. ✅",
+  "error_generic": "Something went wrong. Please try again."
+}
