@@ -25,7 +25,7 @@ def admin_menu(language):
         [InlineKeyboardButton(text=t(language,"button_back"),callback_data="menu:home")]
     ])
 def admin_settings_menu(language):
-    labels=[("command_cooldown_seconds","admin_cooldown"),("qr_daily_limit","admin_qr_limit"),("image_daily_limit","admin_image_limit"),("app_search_daily_limit","admin_search_limit"),("weather_daily_limit","admin_weather_limit")]
+    labels=[("command_cooldown_seconds","admin_cooldown"),("qr_daily_limit","admin_qr_limit"),("image_daily_limit","admin_image_limit"),("app_search_daily_limit","admin_search_limit"),("weather_daily_limit","admin_weather_limit"),("max_image_size_mb","admin_image_size")]
     rows=[[InlineKeyboardButton(text=t(language,label),callback_data="admin:set:"+key)] for key,label in labels]
     rows.append([InlineKeyboardButton(text=t(language,"button_back"),callback_data="admin:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
