@@ -1,7 +1,7 @@
 from aiogram import Router,F
 from aiogram.filters import CommandStart,Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message,CallbackQuery
+from aiogram.types import Message,CallbackQuery,ReplyKeyboardRemove
 from app.config import settings
 from app.i18n import t,OVERRIDES
 from app.keyboards import main_menu,language_menu,category_menu,admin_menu,admin_settings_menu
@@ -19,6 +19,7 @@ def is_admin(user_id): return user_id in settings.admins
 @router.message(Command("menu"))
 async def start_handler(message:Message,state:FSMContext):
     await state.clear(); lang=await get_language(message.from_user.id)
+    await message.answer("\u2063",reply_markup=ReplyKeyboardRemove())
     await message.answer(t(lang,"welcome"),reply_markup=main_menu(lang))
 
 @router.message(Command("admin"))
