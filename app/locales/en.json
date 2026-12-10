@@ -57,5 +57,13 @@
   "search_uptodown": "⬇️ Search Uptodown",
   "search_fdroid": "🟢 Search F-Droid",
   "search_aptoide": "🛍 Search Aptoide",
-  "format_already_used": "This option was already used. Please start again from the main menu."
+  "format_already_used": "This option was already used. Please start again from the main menu.",
+  "admin_title": "🛠 <b>DeltaBot Admin Panel</b>\nChoose a section:",
+  "admin_denied": "⛔️ You do not have access to the admin panel.",
+  "admin_stats": "📊 Bot statistics",
+  "admin_limits": "⚙️ Current limits",
+  "admin_stats_text": "📊 <b>Bot statistics</b>\n👥 Registered users: <b>{users}</b>\n🧾 Recorded events: <b>{events}</b>\n📅 Activity in the last 24 hours: <b>{today}</b>",
+  "admin_limits_text": "⚙️ <b>Current limits</b>\n⏱ Cooldown: <b>{cooldown}</b> seconds\n🔳 QR per 24 hours: <b>{qr}</b>\n🖼 Image processing per 24 hours: <b>{image}</b>\n📲 App searches per 24 hours: <b>{apps}</b>\n\nAdmins are exempt from all limits.",
+  "limit_daily": "⛔️ Your 24-hour usage limit for this tool has been reached. Please try again later.",
+  "limit_cooldown": "⏳ Please wait {seconds} seconds before using this tool again."
 }
