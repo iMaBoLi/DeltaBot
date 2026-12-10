@@ -32,7 +32,7 @@ async def search_apps(message:Message,state:FSMContext):
     if not await enforce(message.from_user.id,message,"app_search",lang): return
     status=await message.answer(t(lang,"app_search_working"))
     try:
-        results=await asyncio.to_thread(play_search,query,lang,10,0)
+        results=await asyncio.to_thread(play_search,query,lang=lang,country="us",n_hits=10
         apps=[]
         for item in results[:8]:
             app_id=item.get("appId")
