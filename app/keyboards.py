@@ -15,7 +15,7 @@ def language_menu(language: str) -> InlineKeyboardMarkup:
     ])
 
 def format_menu(language: str) -> InlineKeyboardMarkup:
-    formats = ["png", "jpg", "webp", "bmp", "gif", "tiff"]
+    formats = ["png", "jpg", "webp", "bmp", "gif", "tiff", "icon"]
     rows = [[InlineKeyboardButton(text=t(language, f"button_{fmt}"), callback_data=f"format:{fmt}") for fmt in formats[i:i+2]] for i in range(0, len(formats), 2)]
     rows.append([InlineKeyboardButton(text=t(language, "button_back"), callback_data="menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
