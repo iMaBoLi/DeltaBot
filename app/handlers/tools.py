@@ -82,7 +82,7 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
     status = await callback.message.answer(t(language, "working"))
     await callback.answer()
     try:
-        await animate_status(status, language, ("convert_progress_1", "convert_progress_2", "convert_progress_3"))
+        await animate_status(status, language, (("icon_progress_1", "icon_progress_2", "icon_progress_3") if target == "icon" else ("convert_progress_1", "convert_progress_2", "convert_progress_3")))
         source = BytesIO()
         await callback.bot.download(file_id, destination=source)
         if source.tell() > settings.max_image_size_mb * 1024 * 1024:
@@ -111,7 +111,7 @@ async def convert_image(callback: CallbackQuery, state: FSMContext):
             elif target == "gif":
                 image = image.convert("P", palette=Image.Palette.ADAPTIVE)
             image.save(output, format=ALLOWED_FORMATS[target])
-        await callback.message.answer_document(BufferedInputFile(output.getvalue(), filename="deltabot-icon-512.png" if target == "icon" else f"converted.{target}"), caption=t(language, "convert_done", format="PNG • 512×512 App Icon" if target == "icon" else target.upper()))
+        await callback.message.answer_document(BufferedInputFile(output.getvalue(), filename="deltabot-icon-512.png" if target == "icon" else f"converted.{target}"), caption=t(language, "icon_done") if target == "icon" else t(language, "convert_done", format=target.upper()))
         await state.clear()
         await status.edit_text(t(language, "welcome"), reply_markup=main_menu(language))
     except (UnidentifiedImageError, OSError, ValueError):
