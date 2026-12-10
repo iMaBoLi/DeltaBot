@@ -7,7 +7,7 @@ from PIL import Image,ImageOps,UnidentifiedImageError
 import qrcode
 from google_play_scraper import search as play_search
 from app.config import settings
-from app.database import check_limit
+from app.database import check_limit,get_setting
 from app.i18n import t
 from app.keyboards import format_menu,main_menu,app_results_menu
 from app.states import UserFlow
@@ -97,7 +97,8 @@ async def convert_image(callback:CallbackQuery,state:FSMContext):
     try:
         await animate_status(status,lang,("icon_progress_1","icon_progress_2","icon_progress_3") if target=="icon" else ("convert_progress_1","convert_progress_2","convert_progress_3"))
         src=BytesIO(); await callback.bot.download(fid,destination=src)
-        if src.tell()>settings.max_image_size_mb*1024*1024:
+        max_mb=await get_setting('max_image_size_mb',settings.max_image_size_mb)
+        if src.tell()>max_mb*1024*1024:
             await status.edit_text(t(lang,"image_too_large"),reply_markup=main_menu(lang)); return
         src.seek(0)
         with Image.open(src) as original:
