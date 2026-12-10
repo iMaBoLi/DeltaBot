@@ -4,9 +4,11 @@ A modular Telegram utility bot built with Python, Aiogram 3, and Pillow. Ready f
 
 ## Features (v1)
 - Persian and English interface (translations are stored separately in `app/locales/`).
-- Inline-button navigation.
+- Categorized inline-button navigation and Persian/English interface.
 - Text/URL to QR code (PNG).
 - Image conversion: PNG, JPG, WEBP, BMP, GIF, TIFF.
+- App icon generation: square 512×512 PNG from uploaded raster images.
+- App search shortcuts for Google Play, APKMirror, APKPure, Uptodown, F-Droid, and Aptoide.
 
 ## Run locally
 1. Install Python 3.12+.
