@@ -56,5 +56,6 @@
   "search_apkpure": "📥 Search APKPure",
   "search_uptodown": "⬇️ Search Uptodown",
   "search_fdroid": "🟢 Search F-Droid",
-  "search_aptoide": "🛍 Search Aptoide"
+  "search_aptoide": "🛍 Search Aptoide",
+  "format_already_used": "This option was already used. Please start again from the main menu."
 }
